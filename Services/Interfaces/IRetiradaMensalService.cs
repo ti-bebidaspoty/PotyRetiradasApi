@@ -27,4 +27,10 @@ public interface IRetiradaMensalService
         string anoMes,
         int unidadeId,
         CancellationToken cancellationToken);
+
+    Task<IReadOnlyList<RetiradaMensalResponse>> ListarPorPeriodoAsync(
+        DateOnly dataInicial,
+        DateOnly dataFinal,
+        int unidadeId,
+        CancellationToken cancellationToken);
 }

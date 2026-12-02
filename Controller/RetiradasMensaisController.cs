@@ -122,7 +122,7 @@ public sealed class RetiradasMensaisController : ControllerBase
             string anoMes,
             int unidadeId,
             CancellationToken cancellationToken)
-        {
+    {
         try
         {
             var colaboradores =
@@ -139,6 +139,38 @@ public sealed class RetiradasMensaisController : ControllerBase
             {
                 mensagem = ex.Message
             });
+        }
+    }
+
+    [HttpGet("periodo")]
+    public async Task<ActionResult<IReadOnlyList<RetiradaMensalResponse>>> ListarPorPeriodo(
+        [FromQuery] DateOnly? dataInicial,
+        [FromQuery] DateOnly? dataFinal,
+        CancellationToken cancellationToken)
+    {
+        if (!dataInicial.HasValue || !dataFinal.HasValue)
+        {
+            return BadRequest(new { mensagem = "Informe a data inicial e a data final." });
+        }
+
+        if (!int.TryParse(User.FindFirstValue("unidadeId"), out var unidadeId))
+        {
+            return Forbid();
+        }
+
+        try
+        {
+            var retiradas = await _service.ListarPorPeriodoAsync(
+                dataInicial.Value,
+                dataFinal.Value,
+                unidadeId,
+                cancellationToken);
+
+            return Ok(retiradas);
+        }
+        catch (ArgumentException ex)
+        {
+            return BadRequest(new { mensagem = ex.Message });
         }
     }
 }

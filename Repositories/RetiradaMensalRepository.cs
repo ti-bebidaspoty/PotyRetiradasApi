@@ -121,4 +121,25 @@ public sealed class RetiradaMensalRepository : IRetiradaMensalRepository
             .OrderBy(colaborador => colaborador.Nome)
             .ToListAsync(cancellationToken);
     }
+
+    public async Task<IReadOnlyList<RetiradasMensai>> ListarPorPeriodoAsync(
+        DateTime dataInicial,
+        DateTime dataFinalExclusiva,
+        int unidadeId,
+        CancellationToken cancellationToken)
+    {
+        return await _context.RetiradasMensais
+            .AsNoTracking()
+            .Include(retirada => retirada.Unidade)
+            .Include(retirada => retirada.Colaborador)
+            .Include(retirada => retirada.Usuario)
+            .Include(retirada => retirada.RetiradasMensaisProdutos)
+                .ThenInclude(item => item.Produto)
+            .Where(retirada =>
+                retirada.UnidadeId == unidadeId &&
+                retirada.DataHora >= dataInicial &&
+                retirada.DataHora < dataFinalExclusiva)
+            .OrderByDescending(retirada => retirada.DataHora)
+            .ToListAsync(cancellationToken);
+    }
 }

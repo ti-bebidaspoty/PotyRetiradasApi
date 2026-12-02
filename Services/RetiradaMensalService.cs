@@ -443,4 +443,32 @@ public sealed class RetiradaMensalService : IRetiradaMensalService
             throw new ArgumentException(mensagemInvalida);
         }
     }
+
+    public async Task<IReadOnlyList<RetiradaMensalResponse>> ListarPorPeriodoAsync(
+        DateOnly dataInicial,
+        DateOnly dataFinal,
+        int unidadeId,
+        CancellationToken cancellationToken)
+    {
+        if (dataInicial > dataFinal)
+        {
+            throw new ArgumentException("A data inicial não pode ser maior que a data final.");
+        }
+
+        // A coluna DataHora utiliza o tipo datetime do SQL Server.
+        if (dataInicial < new DateOnly(1753, 1, 1) || dataFinal == DateOnly.MaxValue)
+        {
+            throw new ArgumentException("O período informado está fora do intervalo de datas suportado.");
+        }
+
+        var retiradas = await _retiradaRepository.ListarPorPeriodoAsync(
+            dataInicial.ToDateTime(TimeOnly.MinValue),
+            dataFinal.AddDays(1).ToDateTime(TimeOnly.MinValue),
+            unidadeId,
+            cancellationToken);
+
+        return retiradas
+            .Select(MapearResponse)
+            .ToList();
+    }
 }
