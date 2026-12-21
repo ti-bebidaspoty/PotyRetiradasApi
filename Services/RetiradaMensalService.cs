@@ -347,10 +347,10 @@ public sealed class RetiradaMensalService : IRetiradaMensalService
                 "O ano do campo AnoMes deve estar entre 2000 e 2100.");
         }
 
-        if (mes < 1 || mes > 12)
+        if (mes < 1 || mes > 13)
         {
             throw new ArgumentException(
-                "O mês do campo AnoMes deve estar entre 01 e 12.");
+                "O mês do campo AnoMes deve estar entre 01 e 13.");
         }
     }
 
@@ -438,7 +438,7 @@ public sealed class RetiradaMensalService : IRetiradaMensalService
             throw new ArgumentException(mensagemInvalida);
         }
 
-        if (!int.TryParse(anoMes[4..], out var mes) || mes < 1 || mes > 12)
+        if (!int.TryParse(anoMes[4..], out var mes) || mes < 1 || mes > 13)
         {
             throw new ArgumentException(mensagemInvalida);
         }
